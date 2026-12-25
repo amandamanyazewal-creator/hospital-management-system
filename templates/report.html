@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEO Report</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .report-wrap { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-top: 4px solid #0b5d8a; }
+        .stat .num { font-size: 30px; font-weight: bold; color: #0b5d8a; }
+        .stat .lbl { color: #667; margin-top: 5px; }
+        .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+        .chart-box { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .chart-box img { width: 100%; height: auto; display: block; }
+        .chart-box .empty { color: #889; padding: 40px 0; text-align: center; }
+        .period-form { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .period-form select { width: auto; }
+        .period-form button { margin: 0; width: auto; padding: 10px 20px; }
+        .mini-table { margin-top: 15px; font-size: 14px; }
+        @media print {
+            nav, .topnav, .period-form, header { display: none; }
+            .chart-box, .stat { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Hospital Management System</h1>
+        <p>CEO Report: {{ period_label }}</p>
+    </header>
+    {% include "nav.html" %}
+
+    <div class="report-wrap">
+        <form method="GET" class="period-form">
+            <label style="margin:0">Period</label>
+            <select name="period">
+                <option value="1" {% if period == '1' %}selected{% endif %}>Today</option>
+                <option value="7" {% if period == '7' %}selected{% endif %}>Last 7 days</option>
+                <option value="30" {% if period == '30' %}selected{% endif %}>Last 30 days</option>
+                <option value="365" {% if period == '365' %}selected{% endif %}>This year</option>
+                <option value="all" {% if period == 'all' %}selected{% endif %}>All time</option>
+            </select>
+            <button type="submit">Show</button>
+            <button type="button" onclick="window.print()" style="background:#5c7a99">Print</button>
+        </form>
+
+        <div class="stat-grid">
+            <div class="stat"><div class="num">{{ new_patients }}</div><div class="lbl">New patients</div></div>
+            <div class="stat"><div class="num">{{ total_visits }}</div><div class="lbl">Visits</div></div>
+            <div class="stat"><div class="num">{{ '{:,.0f}'.format(total_revenue) }}</div><div class="lbl">Revenue (birr)</div></div>
+            <div class="stat"><div class="num">{{ dispensed }}</div><div class="lbl">Medicines dispensed</div></div>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-box">
+                {% if charts.visits %}<img src="data:image/png;base64,{{ charts.visits }}" alt="Visits per day">
+                {% else %}<div class="empty">Visits per Day: no data</div>{% endif %}
+            </div>
+
+            <div class="chart-box">
+                {% if charts.revenue %}<img src="data:image/png;base64,{{ charts.revenue }}" alt="Revenue per day">
+                {% else %}<div class="empty">Revenue per Day: no data</div>{% endif %}
+            </div>
+
+            <div class="chart-box">
+                {% if charts.labs %}<img src="data:image/png;base64,{{ charts.labs }}" alt="Lab tests">
+                {% else %}<div class="empty">Lab Tests: no data</div>{% endif %}
+                <table class="mini-table">
+                    <tr><th>Test</th><th>Orders</th></tr>
+                    {% for name, total in top_labs %}
+                    <tr><td>{{ name }}</td><td>{{ total }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">No data.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="chart-box">
+                {% if charts.procedures %}<img src="data:image/png;base64,{{ charts.procedures }}" alt="Procedures">
+                {% else %}<div class="empty">Procedures: no data</div>{% endif %}
+                <table class="mini-table">
+                    <tr><th>Procedure</th><th>Orders</th></tr>
+                    {% for name, total in top_procedures %}
+                    <tr><td>{{ name }}</td><td>{{ total }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">No data.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="chart-box">
+                {% if charts.medicines %}<img src="data:image/png;base64,{{ charts.medicines }}" alt="Medicines">
+                {% else %}<div class="empty">Medicines: no data</div>{% endif %}
+                <table class="mini-table">
+                    <tr><th>Medicine</th><th>Quantity</th></tr>
+                    {% for name, total in top_medicines %}
+                    <tr><td>{{ name }}</td><td>{{ total }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">No data.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="chart-box">
+                {% if charts.types %}<img src="data:image/png;base64,{{ charts.types }}" alt="Revenue by type">
+                {% else %}<div class="empty">Revenue by Type: no data</div>{% endif %}
+                <table class="mini-table">
+                    <tr><th>Type</th><th>Amount (birr)</th></tr>
+                    {% for name, total in revenue_by_type %}
+                    <tr><td>{{ name }}</td><td>{{ '{:,.2f}'.format(total) }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">No data.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="chart-box">
+                {% if charts.doctors %}<img src="data:image/png;base64,{{ charts.doctors }}" alt="Visits by doctor">
+                {% else %}<div class="empty">Visits by Doctor: no data</div>{% endif %}
+                <table class="mini-table">
+                    <tr><th>Doctor</th><th>Visits</th></tr>
+                    {% for name, total in visits_by_doctor %}
+                    <tr><td>{{ name }}</td><td>{{ total }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2">No data.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

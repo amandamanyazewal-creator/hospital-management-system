@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Greas Hospital Management System</h1>
+        <p>Laboratory</p>
+    </header>
+ {% include "nav.html" %}
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>Pending Lab Tests (Paid)</h2>
+            {% for p in pending %}
+            <form method="POST" style="border-bottom:1px solid #e3e9ef; padding-bottom:15px; margin-bottom:15px;">
+                <input type="hidden" name="investigation_id" value="{{ p.InvestigationID }}">
+                <p>
+                    <strong>{{ p.ServiceName }}</strong><br>
+                    {{ p.FirstName }} {{ p.LastName }} | Card: {{ p.CardNumber }} | Visit: {{ p.VisitID }}
+                </p>
+                <label>Result</label>
+                <textarea name="result" rows="3" required></textarea>
+                <button type="submit">Save Result</button>
+            </form>
+            {% else %}
+            <p>No pending lab tests.</p>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <h2>Recent Results</h2>
+            <table>
+                <tr>
+                    <th>Visit</th><th>Patient</th><th>Test</th><th>Result</th><th>Date</th>
+                </tr>
+                {% for d in done %}
+                <tr>
+                    <td>{{ d.VisitID }}</td>
+                    <td>{{ d.FirstName }} {{ d.LastName }}</td>
+                    <td>{{ d.ServiceName }}</td>
+                    <td>{{ d.Result }}</td>
+                    <td>{{ d.ResultAt }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No results yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% include "nav.html" %}
+    <header>
+        <h1>Greas Hospital Management System</h1>
+        <p>Cashier</p>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="GET" class="card">
+            <h2>Find Patient</h2>
+            <label>Card Number</label>
+            <input type="text" name="card_number" value="{{ card_number }}" required>
+            <button type="submit">Search</button>
+        </form>
+
+        {% if patient %}
+        <div class="card">
+            <h2>{{ patient.FirstName }} {{ patient.LastName }}</h2>
+            <p>Card: {{ patient.CardNumber }}</p>
+
+            <h3>Unpaid Orders (Lab and Procedure)</h3>
+            <table>
+                <tr><th>Visit</th><th>Service</th><th>Type</th><th>Price</th><th></th></tr>
+                {% for u in unpaid %}
+                <tr>
+                    <td>{{ u.VisitID }}</td>
+                    <td>{{ u.ServiceName }}</td>
+                    <td>{{ u.ServiceType }}</td>
+                    <td>{{ u.Price }}</td>
+                    <td>
+                        <form method="POST" style="margin:0">
+                            <input type="hidden" name="investigation_id" value="{{ u.InvestigationID }}">
+                            <input type="hidden" name="card_number" value="{{ patient.CardNumber }}">
+                            <button type="submit">Receive Payment</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No unpaid orders.</td></tr>
+                {% endfor %}
+            </table>
+
+            <h3>Unpaid Medicines</h3>
+                        {% if patient.CardFeeStatus == 'Unpaid' %}
+            <div class="alert error">
+                <strong>Card fee not paid.</strong>
+                <form method="POST" style="margin-top:8px">
+                    <input type="hidden" name="card_fee_patient" value="{{ patient.PatientID }}">
+                    <input type="hidden" name="card_number" value="{{ patient.CardNumber }}">
+                    <button type="submit" style="margin:0; width:auto; padding:8px 16px;">Receive Card Fee</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="alert success">Card fee paid.</div>
+            {% endif %}
+            <table>
+                <tr><th>Visit</th><th>Medicine</th><th>Qty</th><th>Unit Price</th><th>Total</th><th></th></tr>
+                {% for m in medicines %}
+                <tr>
+                    <td>{{ m.VisitID }}</td>
+                    <td>{{ m.MedicineName }} {{ m.Strength }}</td>
+                    <td>{{ m.Quantity }}</td>
+                    <td>{{ m.UnitPrice }}</td>
+                    <td>{{ m.Total }}</td>
+                    <td>
+                        <form method="POST" style="margin:0">
+                            <input type="hidden" name="prescription_id" value="{{ m.PrescriptionID }}">
+                            <input type="hidden" name="card_number" value="{{ patient.CardNumber }}">
+                            <button type="submit">Receive Payment</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">No unpaid medicines.</td></tr>
+                {% endfor %}
+            </table>
+
+            <p><strong>Total unpaid: {{ total_unpaid }} birr</strong></p>
+        </div>
+
+        <div class="card">
+            <h2>Payment History</h2>
+            <table>
+                <tr><th>Receipt</th><th>Visit</th><th>Type</th><th>Amount</th><th>Date</th></tr>
+                {% for p in paid %}
+                <tr>
+                    <td>{{ p.PaymentID }}</td>
+                    <td>{{ p.VisitID }}</td>
+                    <td>{{ p.PaymentType }}</td>
+                    <td>{{ p.Amount }}</td>
+                    <td>{{ p.PaidAt.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No payments yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>

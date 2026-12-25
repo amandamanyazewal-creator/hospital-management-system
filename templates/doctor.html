@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Page</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% include "nav.html" %}
+    <header>
+        <h1>Greas Hospital Management System</h1>
+        <p>Doctor Page: Waiting Patients</p>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>Waiting Patients</h2>
+            <table>
+                <tr>
+                    <th>Visit</th>
+                    <th>Card No.</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                {% for w in waiting %}
+                <tr>
+                    <td>{{ w.VisitID }}</td>
+                    <td>{{ w.CardNumber }}</td>
+                    <td>{{ w.FirstName }} {{ w.LastName }}</td>
+                    <td>{{ w.Status }}</td>
+                    <td><a href="{{ url_for('consult', visit_id=w.VisitID) }}">Open</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No waiting patients.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </main>
+</body>
+</html>

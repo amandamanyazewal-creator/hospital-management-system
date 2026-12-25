@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pharmacy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Greas Hospital Management System</h1>
+        <p>Pharmacy</p>
+    </header>
+{% include "nav.html" %}
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>Paid Prescriptions (ready to give)</h2>
+            {% if pending %}
+            <table>
+                <tr>
+                    <th>Visit</th><th>Patient</th><th>Card</th><th>Medicine</th>
+                    <th>Dosage</th><th>Frequency</th><th>Duration</th><th>Qty</th><th></th>
+                </tr>
+                {% for r in pending %}
+                <tr>
+                    <td>{{ r.VisitID }}</td>
+                    <td>{{ r.FirstName }} {{ r.LastName }}</td>
+                    <td>{{ r.CardNumber }}</td>
+                    <td>{{ r.MedicineName }} {{ r.Strength }} ({{ r.Form }})</td>
+                    <td>{{ r.Dosage }}</td>
+                    <td>{{ r.Frequency }}</td>
+                    <td>{{ r.Duration }}</td>
+                    <td>{{ r.Quantity }}</td>
+                    <td>
+                        <form method="POST">
+                            <input type="hidden" name="prescription_id" value="{{ r.PrescriptionID }}">
+                            <button type="submit">Dispense</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p>No paid prescriptions waiting.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>Recently Given</h2>
+            {% if done %}
+            <table>
+                <tr><th>Visit</th><th>Patient</th><th>Medicine</th><th>Qty</th><th>Date</th></tr>
+                {% for r in done %}
+                <tr>
+                    <td>{{ r.VisitID }}</td>
+                    <td>{{ r.FirstName }} {{ r.LastName }}</td>
+                    <td>{{ r.MedicineName }}</td>
+                    <td>{{ r.Quantity }}</td>
+                    <td>{{ r.DispensedAt }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p>Nothing given yet.</p>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% include "nav.html" %}
+    <header>
+        <h1>Greas Hospital Management System</h1>
+        <p>Admin: Users</p>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" class="card">
+            <input type="hidden" name="action" value="create">
+            <h2>Create New User</h2>
+
+            <div class="row">
+                <div>
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" required>
+                </div>
+                <div>
+                    <label>Username</label>
+                    <input type="text" name="username" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Password (at least 6 characters)</label>
+                    <input type="password" name="password" required>
+                </div>
+                <div>
+                    <label>Role</label>
+                    <select name="role" required>
+                        {% for r in roles %}
+                        <option value="{{ r }}">{{ r }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit">Create User</button>
+        </form>
+
+        <div class="card">
+            <h2>All Users</h2>
+            <table>
+                <tr>
+                    <th>Username</th><th>Full Name</th><th>Role</th><th>New Password</th><th></th>
+                </tr>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.Username }}</td>
+                    <td>{{ u.FullName }}</td>
+                    <td>{{ u.Role }}</td>
+                    <td>
+                        <form method="POST" style="margin:0; display:flex; gap:6px;">
+                            <input type="hidden" name="action" value="reset">
+                            <input type="hidden" name="user_id" value="{{ u.UserID }}">
+                            <input type="password" name="password" placeholder="New password" required>
+                            <button type="submit">Change</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="POST" style="margin:0" onsubmit="return confirm('Delete this user?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="user_id" value="{{ u.UserID }}">
+                            <button type="submit" style="background:#c0392b;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </main>
+</body>
+</html>

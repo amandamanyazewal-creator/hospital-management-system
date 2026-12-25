@@ -1,0 +1,13 @@
+<nav class="topnav">
+    <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' }}"></a>
+    {% if 'register' in allowed_pages %}<a href="{{ url_for('register') }}" class="{{ 'active' if request.endpoint == 'register' }}">Card Room</a>{% endif %}
+    {% if 'vitals' in allowed_pages %}<a href="{{ url_for('vitals') }}" class="{{ 'active' if request.endpoint == 'vitals' }}">Vital Signs</a>{% endif %}
+    {% if 'doctor' in allowed_pages %}<a href="{{ url_for('doctor') }}" class="{{ 'active' if request.endpoint == 'doctor' }}">Doctor</a>{% endif %}
+    {% if 'cashier' in allowed_pages %}<a href="{{ url_for('cashier') }}" class="{{ 'active' if request.endpoint == 'cashier' }}">Cashier</a>{% endif %}
+    {% if 'lab' in allowed_pages %}<a href="{{ url_for('lab') }}" class="{{ 'active' if request.endpoint == 'lab' }}">Laboratory</a>{% endif %}
+    {% if 'pharmacy' in allowed_pages %}<a href="{{ url_for('pharmacy') }}" class="{{ 'active' if request.endpoint == 'pharmacy' }}">Pharmacy</a>{% endif %}
+    {% if 'admin' in allowed_pages %}<a href="{{ url_for('admin') }}" class="{{ 'active' if request.endpoint == 'admin' }}">Admin</a>{% endif %}
+    <a href="{{ url_for('logout') }}" class="logout">Logout ({{ current_user }})</a>
+    {% if 'report' in allowed_pages %}<a href="{{ url_for('report') }}">Report</a>{% endif %}
+
+</nav>

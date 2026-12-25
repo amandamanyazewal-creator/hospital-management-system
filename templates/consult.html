@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% include "nav.html" %}
+    <header>
+        <h1>Greas Hospital Management System</h1>
+        <p>Consultation</p>
+    </header>
+    <main>
+        <p><a href="{{ url_for('doctor') }}">&larr; Back to waiting list</a></p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        <div class="card">
+            <h2>{{ visit.FirstName }} {{ visit.LastName }}</h2>
+            <p>Card: {{ visit.CardNumber }} | Gender: {{ visit.Gender }} | Date of Birth: {{ visit.DateOfBirth }} | Visit: {{ visit.VisitID }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Vital Signs</h2>
+            {% if vitals %}
+            <table>
+                <tr>
+                    <th>Temp</th><th>BP</th><th>Pulse</th><th>Resp. Rate</th><th>Weight</th><th>Height</th>
+                </tr>
+                <tr>
+                    <td>{{ vitals.Temperature }}</td>
+                    <td>{{ vitals.BloodPressure }}</td>
+                    <td>{{ vitals.PulseRate }}</td>
+                    <td>{{ vitals.RespiratoryRate }}</td>
+                    <td>{{ vitals.Weight }}</td>
+                    <td>{{ vitals.Height }}</td>
+                </tr>
+            </table>
+            {% else %}
+            <p>No vital signs recorded.</p>
+            {% endif %}
+        </div>
+
+        <form method="POST" class="card">
+            <input type="hidden" name="action" value="note">
+            <h2>Clinical Note</h2>
+
+            <label>Doctor</label>
+            <select name="doctor_id" required>
+                <option value="">Select doctor</option>
+                {% for d in doctors %}
+                <option value="{{ d.DoctorID }}">{{ d.FullName }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Chief Complaint</label>
+            <input type="text" name="chief_complaint" required>
+
+            <label>Diagnosis</label>
+            <input type="text" name="diagnosis">
+
+            <label>Note</label>
+            <textarea name="note_text" rows="5"></textarea>
+
+            <button type="submit">Save Note</button>
+        </form>
+
+        <div class="card">
+            <h2>Previous Notes</h2>
+            {% for n in notes %}
+            <p><strong>{{ n.FullName }}</strong> ({{ n.CreatedAt }})<br>
+               Complaint: {{ n.ChiefComplaint }}<br>
+               Diagnosis: {{ n.Diagnosis }}<br>
+               {{ n.NoteText }}</p>
+            <hr>
+            {% else %}
+            <p>No notes yet.</p>
+            {% endfor %}
+        </div>
+
+        <form method="POST" class="card">
+            <input type="hidden" name="action" value="investigation">
+            <h2>Order Lab or Procedure</h2>
+
+            <label>Service</label>
+            <select name="service_id" required>
+                <option value="">Select</option>
+                {% for s in services %}
+                <option value="{{ s.ServiceID }}">{{ s.ServiceType }}: {{ s.ServiceName }} ({{ s.Price }} birr)</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Send Order</button>
+        </form>
+
+        <div class="card">
+            <h2>Ordered Investigations</h2>
+            <table>
+                <tr>
+                    <th>Service</th><th>Type</th><th>Price</th><th>Payment</th><th>Result</th>
+                </tr>
+                {% for i in investigations %}
+                <tr>
+                    <td>{{ i.ServiceName }}</td>
+                    <td>{{ i.ServiceType }}</td>
+                    <td>{{ i.Price }}</td>
+                    <td>{{ i.PaymentStatus }}</td>
+                    <td>{{ i.Result or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No orders yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <form method="POST" class="card">
+            <input type="hidden" name="action" value="prescription">
+            <h2>Prescription</h2>
+
+            <label>Medicine</label>
+            <select name="medicine_id" required>
+                <option value="">Select medicine</option>
+                {% for m in medicines %}
+                <option value="{{ m.MedicineID }}">{{ m.MedicineName }} {{ m.Strength }} ({{ m.Form }})</option>
+                {% endfor %}
+            </select>
+
+            <div class="row">
+                <div>
+                    <label>Dosage</label>
+                    <input type="text" name="dosage" placeholder="1 tablet">
+                </div>
+                <div>
+                    <label>Frequency</label>
+                    <input type="text" name="frequency" placeholder="3 times a day">
+                </div>
+                <div>
+                    <label>Duration</label>
+                    <input type="text" name="duration" placeholder="5 days">
+                </div>
+                <div>
+                    <label>Quantity</label>
+                    <input type="number" name="quantity" min="1" value="1" required>
+                </div>
+            </div>
+            <button type="submit">Save Prescription</button>
+        </form>
+
+        <div class="card">
+            <h2>Prescribed Medicines</h2>
+            <table>
+                <tr>
+                    <th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Qty</th><th>Payment</th><th>Given</th>
+                </tr>
+                {% for p in prescriptions %}
+                <tr>
+                    <td>{{ p.MedicineName }} {{ p.Strength }}</td>
+                    <td>{{ p.Dosage }}</td>
+                    <td>{{ p.Frequency }}</td>
+                    <td>{{ p.Duration }}</td>
+                    <td>{{ p.Quantity }}</td>
+                    <td>{{ p.PaymentStatus }}</td>
+                    <td>{{ 'Yes' if p.DispensedAt else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">No prescriptions yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        {% if visit.Status != 'Completed' %}
+        <div class="card">
+            <h2>Finish Visit</h2>
+            <p>Press this when the patient has nothing more to do with the doctor.</p>
+            <form method="POST" onsubmit="return confirm('Finish this visit?');">
+                <input type="hidden" name="action" value="finish">
+                <button type="submit">Finish Visit</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="alert success">This visit is completed.</div>
+        {% endif %}
+    </main>
+</body>
+</html>

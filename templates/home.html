@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+    {% endfor %}
+{% endwith %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% include "nav.html" %}
+    <header>
+        <h1>Hospital Management System</h1>
+        <p>Choose a department</p>
+    </header>
+
+    <main>
+        <div class="menu-grid">
+    {% if 'register' in allowed_pages %}
+    <a class="menu-card" href="{{ url_for('register') }}"><h2>Card Room</h2><p>Register patient</p></a>
+    {% endif %}
+    {% if 'vitals' in allowed_pages %}
+    <a class="menu-card" href="{{ url_for('vitals') }}"><h2>Vital Signs</h2><p>Record vital signs</p></a>
+    {% endif %}
+    {% if 'doctor' in allowed_pages %}
+    <a class="menu-card" href="{{ url_for('doctor') }}"><h2>Doctor</h2><p>Notes and orders</p></a>
+    {% endif %}
+    {% if 'cashier' in allowed_pages %}
+    <a class="menu-card" href="{{ url_for('cashier') }}"><h2>Cashier</h2><p>Receive payments</p></a>
+    {% endif %}
+    {% if 'lab' in allowed_pages %}
+    <a class="menu-card" href="{{ url_for('lab') }}"><h2>Laboratory</h2><p>Enter results</p></a>
+    {% endif %}
+            {% if 'pharmacy' in allowed_pages %}
+            <a class="menu-card" href="{{ url_for('pharmacy') }}">
+                <h2>Pharmacy</h2>
+                <p>Dispense medicines</p>
+            </a>
+            {% endif %}
+            {% if 'admin' in allowed_pages %}
+            <a class="menu-card" href="{{ url_for('admin') }}">
+                <h2>Admin</h2>
+                <p>Manage users</p>
+            </a>
+            {% endif %}
+            {% if 'report' in allowed_pages %}
+<a class="menu-card" href="{{ url_for('report') }}">
+    <h2>Report</h2>
+    <p>Charts and statistics</p>
+</a>
+{% endif %}
+</div>
+    </main>
+</body>
+</html>

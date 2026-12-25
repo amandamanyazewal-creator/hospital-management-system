@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vital Signs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Greas Hospital Management System</h1>
+        <p>Vital Signs Room</p>
+    </header>
+{% include "nav.html" %}
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="GET" class="card">
+            <h2>Find Patient</h2>
+            <label>Card Number</label>
+            <input type="text" name="card_number" value="{{ card_number }}" required>
+            <button type="submit">Search</button>
+        </form>
+
+        {% if patient %}
+        <form method="POST" class="card">
+            <h2>{{ patient.FirstName }} {{ patient.LastName }}</h2>
+            <p>Card: {{ patient.CardNumber }} | Gender: {{ patient.Gender }} | Date of Birth: {{ patient.DateOfBirth }}</p>
+            {% if patient.CardFeeStatus == 'Paid' %}
+            <input type="hidden" name="patient_id" value="{{ patient.PatientID }}">
+                    
+            <div class="row">
+                <div>
+                    <label>Temperature (°C)</label>
+                    <input type="number" step="0.1" name="temperature">
+                </div>
+                <div>
+                    <label>Blood Pressure (e.g. 120/80)</label>
+                    <input type="text" name="blood_pressure">
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Pulse Rate (per minute)</label>
+                    <input type="number" name="pulse_rate">
+                </div>
+                <div>
+                    <label>Respiratory Rate (per minute)</label>
+                    <input type="number" name="respiratory_rate">
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Weight (kg)</label>
+                    <input type="number" step="0.1" name="weight">
+                </div>
+                <div>
+                    <label>Height (cm)</label>
+                    <input type="number" step="0.1" name="height">
+                </div>
+            </div>
+            <button type="submit">Save Vital Signs</button>
+            {% else %}
+        <div class="alert error">
+            The card fee is not paid. Send the patient to the cashier first.
+        </div>
+        {% endif %}
+        </form>
+        {% endif %}
+    </main>
+</body>
+</html>
